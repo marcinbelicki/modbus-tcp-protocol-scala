@@ -25,7 +25,7 @@ class ModbusTCPServer(inetSocketAddress: InetSocketAddress) extends Actor with A
 
     case connected: Connected =>
       val handler =
-        context.actorOf(Props(new ModbusConnectionHandler(connected.remoteAddress, ModbusRequestDecoder.ALL_FUNCTIONS)))
+        context.actorOf(Props(new ModbusConnectionHandler(connected.remoteAddress, ModbusRequestDecoder.ALL_FUNCTIONS, null)))
       log.info(s"Connected to: ${connected.remoteAddress}")
       val connection = sender()
       connection ! Register(handler)

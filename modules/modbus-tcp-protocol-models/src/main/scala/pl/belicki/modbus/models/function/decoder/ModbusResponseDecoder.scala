@@ -25,7 +25,6 @@ class ModbusResponseDecoder(
 }
 
 object ModbusResponseDecoder {
-  val ERROR_CODE_ADDITION: Byte = 0x80.toByte
 
   def apply(supportedFunctions: ModbusFunction*) = new ModbusResponseDecoder(supportedFunctions.toList)
 

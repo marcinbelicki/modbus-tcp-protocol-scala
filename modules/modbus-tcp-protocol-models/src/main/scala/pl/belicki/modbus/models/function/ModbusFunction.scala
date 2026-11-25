@@ -2,6 +2,7 @@ package pl.belicki.modbus.models.function
 
 import pl.belicki.modbus.models.ExceptionCode
 import pl.belicki.modbus.models.function.decoder.ModbusRequestDecoder
+import pl.belicki.modbus.models.function.decoder.ModbusRequestDecoder.ERROR_CODE_ADDITION
 import pl.belicki.modbus.models.util.SpacedHex
 import pl.belicki.modbus.models.validator.RangeValidator
 
@@ -96,5 +97,7 @@ abstract class ModbusFunction(_code: Int) {
 
     helper(initialResponseDecodeState)
   }
+
+  val noUnitError = ModbusError(ExceptionCode.ILLEGAL_DATA_ADDRESS, (code + ERROR_CODE_ADDITION).toByte)
 
 }
