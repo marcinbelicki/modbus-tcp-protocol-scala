@@ -24,7 +24,10 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
     override def mdc(currentMessage: Any): MDC =
       ModbusMasterDevice.this.mdc(currentMessage) + ("unitId" -> f"U:$unitId%02X")
 
-    override def receive: Receive = emptyBehavior
+
+    override def receive: Receive =
+
+      def
   }
 
   override def receive: Receive = {
@@ -70,4 +73,8 @@ object ModbusMasterDevice {
   case class AddUnit(unitId: Byte)
   case object StartConstruction
   case object StartListening
+
+  object ModbusUnit {
+
+  }
 }

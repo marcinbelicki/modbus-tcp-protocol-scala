@@ -1,13 +1,13 @@
 package pl.belicki.modbus.communication
 
-import org.apache.pekko.actor.{Actor, ActorLogging, DiagnosticActorLogging, Props}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, DiagnosticActorLogging, Props}
 import org.apache.pekko.io.{IO, Tcp}
 import org.apache.pekko.io.Tcp._
 import pl.belicki.modbus.models.function.decoder.ModbusRequestDecoder
 
 import java.net.InetSocketAddress
 
-class ModbusTCPServer(inetSocketAddress: InetSocketAddress) extends Actor with ActorLogging {
+class ModbusTCPServer(inetSocketAddress: InetSocketAddress, masterDevice: ActorRef) extends Actor with ActorLogging {
   import context.system
 
   override def preStart(): Unit = {
@@ -25,7 +25,7 @@ class ModbusTCPServer(inetSocketAddress: InetSocketAddress) extends Actor with A
 
     case connected: Connected =>
       val handler =
-        context.actorOf(Props(new ModbusConnectionHandler(connected.remoteAddress, ModbusRequestDecoder.ALL_FUNCTIONS, null)))
+        context.actorOf(Props(new ModbusConnectionHandler(connected.remoteAddress, ModbusRequestDecoder.ALL_FUNCTIONS, masterDevice)))
       log.info(s"Connected to: ${connected.remoteAddress}")
       val connection = sender()
       connection ! Register(handler)
