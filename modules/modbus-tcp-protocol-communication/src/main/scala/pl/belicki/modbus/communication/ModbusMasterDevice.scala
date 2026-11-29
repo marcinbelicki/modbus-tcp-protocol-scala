@@ -4,11 +4,12 @@ import org.apache.pekko.actor.Actor.emptyBehavior
 import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, DiagnosticActorLogging, Props, Status}
 import org.apache.pekko.event.Logging.MDC
 import org.apache.pekko.pattern.StatusReply.{Ack, Error}
+import pl.belicki.modbus.communication.ModbusMasterDevice.ModbusUnit.AddAccess
 import pl.belicki.modbus.communication.ModbusMasterDevice.{AddUnit, StartConstruction, StartListening}
 import pl.belicki.modbus.communication.diagnostic.MDCs
 import pl.belicki.modbus.communication.msg.WithRemote
 import pl.belicki.modbus.communication.util.ByteStringUtils.{ByteStringHelper, MessageToByteString}
-import pl.belicki.modbus.models.{ExceptionCode, ModbusTCPADU}
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode, ModbusTCPADU}
 import pl.belicki.modbus.models.function.{ModbusError, ModbusFunction}
 import pl.belicki.modbus.models.function.decoder.ModbusRequestDecoder
 
@@ -24,10 +25,36 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
     override def mdc(currentMessage: Any): MDC =
       ModbusMasterDevice.this.mdc(currentMessage) + ("unitId" -> f"U:$unitId%02X")
 
+    class DataSpace(dataAccess: DataAccess) extends Actor with DiagnosticActorLogging {
+      override def mdc(currentMessage: Any): MDC = ModbusUnit.this.mdc(currentMessage) + ("dataAccess" -> f"D:$dataAccess")
 
-    override def receive: Receive =
+      override def receive: Receive = {
+        case
+      }
+    }
 
-      def
+
+    def constructing(dataAccessMap: Map[DataAccess, ActorRef]): Receive = {
+      case AddAccess(dataAccess) =>
+        val newDataAccessMap = dataAccessMap.updatedWith(dataAccess) {
+          case Some(actorRef) =>
+            log.warning(s"Actor: $actorRef of dataAccess: $dataAccess already exists.")
+            sender() ! Error(s"Actor: $actorRef of dataAccess: $dataAccess already exists.")
+            Some(actorRef)
+          case None =>
+            log.info(s"Creating new dataSpace of access: $dataAccess")
+            val newDataAccess = context.actorOf(Props(new DataSpace(dataAccess)))
+            sender() ! newDataAccess
+            Some(newDataAccess)
+        }
+        context.become(constructing(newDataAccessMap))
+    }
+
+
+    override def receive: Receive = {
+      case StartConstruction =>
+        context.become(constructing(Map.empty))
+    }
   }
 
   override def receive: Receive = {
@@ -75,6 +102,6 @@ object ModbusMasterDevice {
   case object StartListening
 
   object ModbusUnit {
-
+    case class AddAccess(dataAccess: DataAccess)
   }
 }
