@@ -1,6 +1,6 @@
 package pl.belicki.modbus.models.function.eit
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.function.{ModbusError, ModbusFunction}
 import pl.belicki.modbus.models.util.EnumUtil
 import pl.belicki.modbus.models.validator.RangeValidator
@@ -337,4 +337,6 @@ object EncapsulatedInterfaceTransport extends ModbusFunction(0x2b) {
   override def initialResponseDecodeState: ResponseDecodeState = InitialResponseDecodeState
 
   override def validateResponse(response: RES): Either[String, RES] = response.validate
+
+  override def dataAccess: DataAccess = DataAccess.OTHER
 }

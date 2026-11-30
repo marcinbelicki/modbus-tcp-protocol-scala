@@ -34,6 +34,13 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
     }
 
 
+
+
+    override def receive: Receive = {
+      case StartConstruction =>
+        context.become(constructing(Map.empty))
+    }
+
     def constructing(dataAccessMap: Map[DataAccess, ActorRef]): Receive = {
       case AddAccess(dataAccess) =>
         val newDataAccessMap = dataAccessMap.updatedWith(dataAccess) {
@@ -48,12 +55,12 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
             Some(newDataAccess)
         }
         context.become(constructing(newDataAccessMap))
+      case StartListening =>
+        context.become(listening(dataAccessMap))
     }
 
-
-    override def receive: Receive = {
-      case StartConstruction =>
-        context.become(constructing(Map.empty))
+    def listening(dataAccessMap: Map[DataAccess, ActorRef]): Receive = {
+      case adu @
     }
   }
 
@@ -81,7 +88,7 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
       }
       context.become(constructing(newUnits))
     case StartListening =>
-      listening(units)
+      context.become(listening(units))
   }
 
   def listening(units: Map[Byte, ActorRef]): Receive = {

@@ -1,10 +1,9 @@
 package pl.belicki.modbus.models.function
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.function.decoder.ModbusRequestDecoder
 import pl.belicki.modbus.models.function.decoder.ModbusRequestDecoder.ERROR_CODE_ADDITION
 import pl.belicki.modbus.models.util.SpacedHex
-import pl.belicki.modbus.models.validator.RangeValidator
 
 import java.nio.ByteBuffer
 import scala.annotation.tailrec
@@ -99,5 +98,7 @@ abstract class ModbusFunction(_code: Int) {
   }
 
   val noUnitError = ModbusError(ExceptionCode.ILLEGAL_DATA_ADDRESS, (code + ERROR_CODE_ADDITION).toByte)
+
+  def dataAccess: DataAccess
 
 }

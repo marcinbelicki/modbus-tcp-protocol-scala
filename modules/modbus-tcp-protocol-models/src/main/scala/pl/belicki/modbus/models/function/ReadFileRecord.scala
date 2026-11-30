@@ -1,6 +1,6 @@
 package pl.belicki.modbus.models.function
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.function.ReadFileRecord.SubRequest.referenceType
 import pl.belicki.modbus.models.validator.RangeValidator
 
@@ -237,4 +237,6 @@ object ReadFileRecord extends ModbusFunction(0x14) {
   }
 
   override def initialResponseDecodeState: ResponseDecodeState = InitialResponseDecode
+
+  override def dataAccess: DataAccess = DataAccess.FILE_RECORD
 }

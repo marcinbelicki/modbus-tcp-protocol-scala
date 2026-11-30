@@ -1,6 +1,6 @@
 package pl.belicki.modbus.models.function
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.validator.RangeValidator
 
 import java.nio.ByteBuffer
@@ -118,4 +118,6 @@ object WriteMultipleRegisters extends ModbusFunction(0x10) {
     _ <- QuantityValidator.validate(response.quantity)
     _ <- AddressValidator.validate(response.address)
   } yield response
+
+  override def dataAccess: DataAccess = DataAccess.HOLDING_REGISTERS
 }

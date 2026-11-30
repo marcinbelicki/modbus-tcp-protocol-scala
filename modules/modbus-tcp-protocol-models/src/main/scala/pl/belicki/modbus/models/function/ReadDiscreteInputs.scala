@@ -1,5 +1,7 @@
 package pl.belicki.modbus.models.function
 
+import pl.belicki.modbus.models.DataAccess
+
 import java.nio.ByteBuffer
 
 object ReadDiscreteInputs extends ModbusFunction(0x02) with ReadBits {
@@ -44,4 +46,6 @@ object ReadDiscreteInputs extends ModbusFunction(0x02) with ReadBits {
   override def toResponse(bytes: Array[Byte]): Response = Response(bytes)
 
   override def getByteCount(res: Response): Int = res.inputsStatus.length
+
+  override def dataAccess: DataAccess = DataAccess.DISCRETE_INPUTS
 }

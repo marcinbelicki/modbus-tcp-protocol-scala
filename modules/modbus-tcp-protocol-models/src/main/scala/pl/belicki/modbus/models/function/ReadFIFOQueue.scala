@@ -1,6 +1,6 @@
 package pl.belicki.modbus.models.function
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.validator.RangeValidator
 
 import java.nio.ByteBuffer
@@ -97,4 +97,6 @@ object ReadFIFOQueue extends ModbusFunction(0x18) {
   }
 
   override def initialResponseDecodeState: ResponseDecodeState = InitialResponseDecode
+
+  override def dataAccess: DataAccess = DataAccess.OTHER
 }

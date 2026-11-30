@@ -1,6 +1,6 @@
 package pl.belicki.modbus.models.function
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.validator.RangeValidator
 
 import java.nio.ByteBuffer
@@ -128,4 +128,6 @@ object WriteMultipleCoils extends ModbusFunction(0x0f) {
     _ <- AddressValidator.validate(response.address)
     _ <- QuantityValidator.validate(response.quantity)
   } yield response
+
+  override def dataAccess: DataAccess = DataAccess.COILS
 }

@@ -1,6 +1,6 @@
 package pl.belicki.modbus.models.function
 
-import pl.belicki.modbus.models.ExceptionCode
+import pl.belicki.modbus.models.{DataAccess, ExceptionCode}
 import pl.belicki.modbus.models.validator.RangeValidator
 
 import java.nio.ByteBuffer
@@ -153,4 +153,6 @@ object ReadWriteMultipleRegisters extends ModbusFunction(0x17) {
       s"The length of the registersValue: $length must be an even number."
     )
   }
+
+  override def dataAccess: DataAccess = DataAccess.HOLDING_REGISTERS
 }

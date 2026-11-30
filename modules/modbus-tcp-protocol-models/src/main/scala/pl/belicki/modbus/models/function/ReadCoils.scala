@@ -1,5 +1,7 @@
 package pl.belicki.modbus.models.function
 
+import pl.belicki.modbus.models.DataAccess
+
 import java.nio.ByteBuffer
 
 object ReadCoils extends ModbusFunction(0x01) with ReadBits {
@@ -45,4 +47,5 @@ object ReadCoils extends ModbusFunction(0x01) with ReadBits {
 
   override def getByteCount(res: Response): Int = res.coilStatus.length
 
+  override def dataAccess: DataAccess = DataAccess.COILS
 }
