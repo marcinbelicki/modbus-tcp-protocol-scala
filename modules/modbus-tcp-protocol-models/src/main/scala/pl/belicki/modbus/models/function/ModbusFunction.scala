@@ -97,7 +97,7 @@ abstract class ModbusFunction(_code: Int) {
     helper(initialResponseDecodeState)
   }
 
-  val noUnitError = ModbusError(ExceptionCode.ILLEGAL_DATA_ADDRESS, (code + ERROR_CODE_ADDITION).toByte)
+  val illegalDataAddress = ModbusError(ExceptionCode.ILLEGAL_DATA_ADDRESS, (code + ERROR_CODE_ADDITION).toByte)
 
   def dataAccess: DataAccess
 

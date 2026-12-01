@@ -60,7 +60,15 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
     }
 
     def listening(dataAccessMap: Map[DataAccess, ActorRef]): Receive = {
-      case adu @
+      case adu @ WithRemote(_, ModbusTCPADU(header, request: ModbusFunction#Request)) =>
+        dataAccessMap.get(request.function.dataAccess) match {
+          case Some(dataSpace) =>
+            dataSpace forward adu
+          case None =>
+            log.warning(s"No dataSpace: ${request.function.dataAccess}")
+            sender() ! WriteOrClose(ModbusTCPADU(header, request.function.illegalDataAddress))
+        }
+
     }
   }
 
@@ -98,7 +106,7 @@ class ModbusMasterDevice extends Actor with DiagnosticActorLogging with MessageT
           unit forward adu
         case None =>
           log.warning(s"No unit of id: ${header.unitIdentifier} was found.")
-          sender() ! WriteOrClose(ModbusTCPADU(header, request.function.noUnitError))
+          sender() ! WriteOrClose(ModbusTCPADU(header, request.function.illegalDataAddress))
       }
   }
 }
